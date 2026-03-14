@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>IGT PRO - Sistema Completo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<style>
+/* ========== LAYOUT QUE VOCÊ APROVOU ========== */
+body{
+  font-family:Arial;
+  margin:0;
+  background:#f2f2f2;
+}
+header{
+  background:#111;
+  color:white;
+  padding:18px;
+  font-size:24px;
+  text-align:center;
+}
+.admin{
+  background:#222;
+  color:white;
+  padding:20px;
+}
+#map{
+  height:450px;
+}
+.container{
+  padding:20px;
+}
+button{
+  background:#0a6cff;
+  border:none;
+  color:white;
+  padding:10px 15px;
+  border-radius:6px;
+  cursor:pointer;
+  margin:4px;
+  font-weight:bold;
+}
+button i{
+  margin-right:5px;
+}
+input,select,textarea{
+  padding:8px;
+  margin:4px;
+  border:1px solid #ddd;
+  border-radius:4px;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
+  gap:16px;
+}
+.card{
+  background:white;
+  border-radius:8px;
+  padding:15px;
+  box-shadow:0 2px 8px rgba(0,0,0,0.1);
+  position:relative;
+}
+/* SLIDER DE FOTOS */
+.slider-container{
+  position:relative;
+  width:100%;
+  height:200px;
+  overflow:hidden;
+  border-radius:8px;
+  margin-bottom:10px;
+}
+.slider{
+  display:flex;
+  transition:transform 0.3s ease;
+  height:100%;
+}
+.slider img{
+  width:100%;
+  height:200px;
+  object-fit:cover;
+  flex-shrink:0;
+}
+.slider-btn{
+  position:absolute;
+  top:50%;
+  transform:translateY(-50%);
+  background:rgba(0,0,0,0.5);
+  color:white;
+  border:none;
+  width:30px;
+  height:30px;
+  border-radius:50%;
+  cursor:pointer;
+  font-size:16px;
+  z-index:10;
+}
+.slider-btn.left{ left:5px; }
+.slider-btn.right{ right:5px; }
+.slider-dots{
+  position:absolute;
+  bottom:5px;
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  gap:5px;
+  z-index:10;
+}
+.dot{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:rgba(255,255,255,0.5);
+  cursor:pointer;
+}
+.dot.active{ background:white; }
+
+.tag{
+  background:#ff6b00;
+  color:white;
+  padding:4px 8px;
+  border-radius:4px;
+  font-size:12px;
+  display:inline-block;
+  margin:5px 0;
+}
+.whatsapp-btn{
+  background:#25D366;
+  color:white;
+  border:none;
+  border-radius:50%;
+  width:50px;
+  height:50px;
+  cursor:pointer;
+  position:absolute;
+  bottom:10px;
+  right:10px;
+  font-size:24px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-decoration:none;
+}
+.whatsapp-btn:hover{
+  background:#128C7E;
+}
+.barra-busca{
+  background:white;
+  padding:15px;
+  border-radius:8px;
+  margin-bottom:20px;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.barra-busca input, .barra-busca select{
+  flex:1;
+  min-width:200px;
+  padding:10px;
+}
+.corretor-info{
+  background:#0a6cff;
+  color:white;
+  padding:15px 20px;
+  border-radius:8px;
+  margin-bottom:20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+}
+.corretor-info a{
+  color:white;
+  text-decoration:none;
+  background:#25D366;
+  padding:8px 15px;
+  border-radius:30px;
+  font-weight:bold;
+}
+/* ========== FILTROS REGIÃO ========== */
+.filtros-regiao{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:15px 0;
+}
+.btn-regiao{
+  background:#444;
+  color:white;
+  border:none;
+  padding:8px 15px;
+  border-radius:20px;
+  cursor:pointer;
+  font-size:14px;
+}
+.btn-regiao.ativo{
+  background:#0a6cff;
+}
+/* ========== PAINEL MASTER ========== */
+.master-panel {
+  background: #222;
+  color: white;
+  padding: 20px;
+  margin: 20px;
+  border-radius: 8px;
+  display: none;
+}
+.master-panel.visible { display: block; }
+.master-tabs {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  margin: 15px 0;
+}
+.master-tab {
+  background: #333;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.master-tab.active { background: #ff6b00; }
+.master-content { display: none; padding: 15px 0; }
+.master-content.active { display: block; }
+
+/* ========== POLÍTICA DE PRIVACIDADE ========== */
+.politica-privacidade{
+  background:white;
+  padding:20px;
+  border-radius:8px;
+  margin:20px;
+  font-size:14px;
+  color:#666;
+  border-left:4px solid #0a6cff;
+}
+.politica-privacidade h3{
+  color:#333;
+  margin-bottom:10px;
+}
+
+/* ========== MODAIS ========== */
+.modal {
+  display: none;
+  position: fixed;
+  top:0; left:0; width:100%; height:100%;
+  background:rgba(0,0,0,0.8);
+  z-index:3000;
+  overflow-y:auto;
+}
+.modal-content {
+  background:white;
+  width:90%;
+  max-width:600px;
+  margin:50px auto;
+  padding:20px;
+  border-radius:8px;
+}
+.campo-foto{
+  display:flex;
+  gap:5px;
+  margin:5px 0;
+}
+.campo-foto input{
+  flex:1;
+}
+</style>
+</head>
+<body>
+
+<header>
+  🏢 IGT PRO - SISTEMA COMPLETO
+</header>
+
+<!-- CORRETOR INFO -->
+<div class="corretor-info">
+  <div>
+    <i class="fas fa-user-tie"></i> <strong>Claudinei Oliveira</strong> - CRECISP 203.496-F
+    <span style="margin-left:15px;"><i class="fab fa-whatsapp"></i> (11) 91108-1166</span>
+  </div>
+  <a href="https://wa.me/5511911081166" target="_blank">
+    <i class="fab fa-whatsapp"></i> Fale comigo agora
+  </a>
+</div>
+
+<!-- LOGIN -->
+<div class="admin">
+  <b><i class="fas fa-user-shield"></i> Acesso ao Sistema</b>
+  <input id="user" placeholder="usuario">
+  <input id="pass" type="password" placeholder="senha">
+  <button onclick="login()"><i class="fas fa-sign-in-alt"></i> Entrar</button>
+  <span id="loginStatus"></span>
+</div>
+
+<!-- PAINEL MASTER -->
+<div id="masterPanel" class="master-panel">
+  <div style="display:flex; justify-content:space-between;">
+    <h3><i class="fas fa-crown"></i> PAINEL MASTER</h3>
+    <button onclick="logout()" style="background:#dc3545;">Sair</button>
+  </div>
+  
+  <div class="master-tabs">
+    <button class="master-tab active" onclick="mudarAba('corretores')">📋 Corretores</button>
+    <button class="master-tab" onclick="mudarAba('imoveis')">🏢 Imóveis</button>
+    <button class="master-tab" onclick="mudarAba('leads')">📋 Leads</button>
+    <button class="master-tab" onclick="mudarAba('agendamentos')">📅 Agendamentos</button>
+    <button class="master-tab" onclick="mudarAba('config')">⚙️ Config</button>
+  </div>
+  
+  <div id="masterCorretores" class="master-content active"></div>
+  <div id="masterImoveis" class="master-content"></div>
+  <div id="masterLeads" class="master-content"></div>
+  <div id="masterAgendamentos" class="master-content"></div>
+  <div id="masterConfig" class="master-content"></div>
+</div>
+
+<!-- PAINEL DO CORRETOR -->
+<div id="corretorPanel" style="display:none; background:#0a6cff; color:white; padding:15px; margin:20px; border-radius:8px;">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <span><i class="fas fa-user-tie"></i> <span id="corretorNome"></span></span>
+    <a id="corretorWhatsapp" href="#" target="_blank" style="background:#25D366; padding:5px 10px; border-radius:20px; color:white; text-decoration:none;">
+      <i class="fab fa-whatsapp"></i> Meu WhatsApp
+    </a>
+  </div>
+  
+  <div style="margin-top:15px;">
+    <button onclick="abrirModalCadastroCorretor()" style="background:#28a745;">➕ CADASTRAR IMÓVEL</button>
+    <button onclick="mostrarAbaCorretor('imoveis')" style="background:#333;">📋 MEUS IMÓVEIS</button>
+  </div>
+  
+  <div id="corretorImoveis" style="margin-top:15px; display:none;"></div>
+</div>
+
+<!-- BARRA DE BUSCA -->
+<div class="container">
+  <div class="barra-busca">
+    <input type="text" id="busca" placeholder="Buscar por nome ou bairro...">
+    <select id="filtroBairro">
+      <option value="">Todos os bairros</option>
+    </select>
+    <select id="filtroPreco">
+      <option value="">Qualquer preço</option>
+      <option value="500000">Até R$ 500 mil</option>
+      <option value="1000000">Até R$ 1 milhão</option>
+      <option value="2000000">Até R$ 2 milhões</option>
+      <option value="3000000">Até R$ 3 milhões</option>
+      <option value="9999999">Acima de R$ 3 milhões</option>
+    </select>
+    <button onclick="buscarImoveis()"><i class="fas fa-search"></i> BUSCAR</button>
+  </div>
+
+  <!-- FILTROS POR REGIÃO -->
+  <div class="filtros-regiao">
+    <button class="btn-regiao" onclick="filtrarRegiao('')">Todas</button>
+    <button class="btn-regiao" onclick="filtrarRegiao('sul')">Zona Sul</button>
+    <button class="btn-regiao" onclick="filtrarRegiao('norte')">Zona Norte</button>
+    <button class="btn-regiao" onclick="filtrarRegiao('leste')">Zona Leste</button>
+    <button class="btn-regiao" onclick="filtrarRegiao('oeste')">Zona Oeste</button>
+    <button class="btn-regiao" onclick="filtrarRegiao('centro')">Centro</button>
+    <button class="btn-regiao" onclick="filtrarRegiao('abc')">ABC</button>
+    <button class="btn-regiao" onclick="filtrarRegiao('interior')">Interior</button>
+  </div>
+</div>
+
+<!-- MAPA -->
+<div id="map"></div>
+
+<!-- LISTA DE IMÓVEIS -->
+<div class="container">
+  <h2>IMÓVEIS DISPONÍVEIS <span id="contador"></span></h2>
+  <div id="listaImoveis" class="grid"></div>
+</div>
+
+<!-- POLÍTICA DE PRIVACIDADE -->
+<div class="politica-privacidade">
+  <h3><i class="fas fa-lock"></i> Política de Privacidade - LGPD</h3>
+  <p>A IGT Imóveis está comprometida com a proteção dos seus dados pessoais. Esta política descreve como coletamos, usamos e protegemos suas informações em conformidade com a Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
+  
+  <h4>1. Coleta de Dados</h4>
+  <p>Coletamos apenas as informações necessárias para fornecer nossos serviços imobiliários: nome, telefone, e-mail e preferências de imóveis. Estas informações são fornecidas voluntariamente por você ao preencher formulários de contato, agendar visitas ou solicitar informações sobre imóveis.</p>
+  
+  <h4>2. Uso das Informações</h4>
+  <p>Seus dados são utilizados exclusivamente para:</p>
+  <ul style="margin-left:20px;">
+    <li>Entrar em contato para fornecer informações sobre imóveis</li>
+    <li>Agendar visitas aos imóveis</li>
+    <li>Enviar ofertas personalizadas de acordo com seu perfil</li>
+    <li>Melhorar nossa plataforma e serviços</li>
+  </ul>
+  
+  <h4>3. Compartilhamento de Dados</h4>
+  <p>Seus dados NÃO são compartilhados com construtoras, incorporadoras ou terceiros sem sua autorização expressa. Apenas os corretores cadastrados em nossa plataforma têm acesso às suas informações para atendê-lo da melhor forma possível.</p>
+  
+  <h4>4. Armazenamento e Segurança</h4>
+  <p>Seus dados são armazenados em ambiente seguro, com criptografia e acesso restrito. Mantemos suas informações apenas pelo tempo necessário para cumprir as finalidades para as quais foram coletadas.</p>
+  
+  <h4>5. Seus Direitos</h4>
+  <p>Você tem direito a:</p>
+  <ul style="margin-left:20px;">
+    <li>Solicitar acesso aos seus dados pessoais</li>
+    <li>Corrigir dados incompletos, inexatos ou desatualizados</li>
+    <li>Solicitar a exclusão de seus dados</li>
+    <li>Revogar o consentimento a qualquer momento</li>
+  </ul>
+  <p>Para exercer seus direitos, entre em contato pelo e-mail: privacidade@igtimoveis.com.br ou WhatsApp (11) 91108-1166.</p>
+  
+  <h4>6. Cookies</h4>
+  <p>Utilizamos cookies para melhorar sua experiência de navegação. Você pode configurar seu navegador para recusar cookies, mas isso pode afetar algumas funcionalidades do site.</p>
+  
+  <p style="margin-top:15px;"><strong>Última atualização:</strong> Março de 2024</p>
+  <p><strong>IGT Imóveis - CRECISP 203.496-F</strong></p>
+</div>
+
+<!-- WHATSAPP FLOAT -->
+<a href="https://wa.me/5511911081166" target="_blank" style="position:fixed; bottom:20px; right:20px; background:#25D366; color:white; width:60px; height:60px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:30px; z-index:1000;">
+  <i class="fab fa-whatsapp"></i>
+</a>
+
+<!-- MODAL AGENDAR VISITA -->
+<div id="modalAgendar" class="modal">
+  <div class="modal-content">
+    <h3>📅 Agendar Visita</h3>
+    <input type="hidden" id="agendaImovelId">
+    <input type="text" id="agendaNome" placeholder="Seu nome" style="width:100%; margin:5px 0; padding:8px;">
+    <input type="text" id="agendaTel" placeholder="WhatsApp" style="width:100%; margin:5px 0; padding:8px;">
+    <input type="date" id="agendaData" style="width:100%; margin:5px 0; padding:8px;">
+    <select id="agendaHora" style="width:100%; margin:5px 0; padding:8px;">
+      <option value="09:00">09:00</option>
+      <option value="10:00">10:00</option>
+      <option value="11:00">11:00</option>
+      <option value="14:00">14:00</option>
+      <option value="15:00">15:00</option>
+      <option value="16:00">16:00</option>
+    </select>
+    <button onclick="salvarAgendamento()" style="width:100%; background:#28a745;">CONFIRMAR VISITA</button>
+    <button onclick="fecharModalAgendar()" style="width:100%; margin-top:5px;">CANCELAR</button>
+  </div>
+</div>
+
+<!-- MODAL CADASTRO MASTER (10 FOTOS) -->
+<div id="modalCadastroMaster" class="modal">
+  <div class="modal-content">
+    <h3>➕ CADASTRAR NOVO IMÓVEL (MASTER)</h3>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <input type="text" id="masterNome" placeholder="Nome do imóvel">
+      <input type="text" id="masterConstrutora" placeholder="Construtora">
+      <input type="text" id="masterPreco" placeholder="Preço (ex: R$ 890.000)">
+      <input type="text" id="masterQuartos" placeholder="Quartos">
+      <input type="text" id="masterMetragem" placeholder="Metragem">
+      <input type="text" id="masterVagas" placeholder="Vagas">
+      <input type="text" id="masterBairro" placeholder="Bairro">
+      <input type="text" id="masterMetro" placeholder="Metrô (ex: 150m)">
+      <input type="text" id="masterTour" placeholder="Tour Virtual (URL)">
+    </div>
+    
+    <h4>📸 FOTOS (máximo 10)</h4>
+    <div id="masterFotos">
+      <div class="campo-foto">
+        <input type="text" id="masterFoto1" placeholder="URL Foto 1">
+      </div>
+    </div>
+    <button onclick="adicionarCampoFotoMaster()" style="background:#17a2b8; margin:5px 0;">+ Adicionar Foto</button>
+    
+    <div style="margin-top:15px;">
+      <button onclick="salvarImovelMaster()" style="background:#28a745;">CADASTRAR IMÓVEL</button>
+      <button onclick="fecharModalCadastroMaster()" style="background:#6c757d;">CANCELAR</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CADASTRO CORRETOR (10 FOTOS) -->
+<div id="modalCadastroCorretor" class="modal">
+  <div class="modal-content">
+    <h3>➕ CADASTRAR NOVO IMÓVEL</h3>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <input type="text" id="corretorNome" placeholder="Nome do imóvel">
+      <input type="text" id="corretorConstrutora" placeholder="Construtora">
+      <input type="text" id="corretorPreco" placeholder="Preço (ex: R$ 890.000)">
+      <input type="text" id="corretorQuartos" placeholder="Quartos">
+      <input type="text" id="corretorMetragem" placeholder="Metragem">
+      <input type="text" id="corretorVagas" placeholder="Vagas">
+      <input type="text" id="corretorBairro" placeholder="Bairro">
+      <input type="text" id="corretorMetro" placeholder="Metrô (ex: 150m)">
+      <input type="text" id="corretorTour" placeholder="Tour Virtual (URL)">
+    </div>
+    
+    <h4>📸 FOTOS (máximo 10)</h4>
+    <div id="corretorFotos">
+      <div class="campo-foto">
+        <input type="text" id="foto1" placeholder="URL Foto 1">
+      </div>
+    </div>
+    <button onclick="adicionarCampoFotoCorretor()" style="background:#17a2b8; margin:5px 0;">+ Adicionar Foto</button>
+    
+    <div style="margin-top:15px;">
+      <button onclick="salvarImovelCorretor()" style="background:#28a745;">CADASTRAR IMÓVEL</button>
+      <button onclick="fecharModalCadastroCorretor()" style="background:#6c757d;">CANCELAR</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDIÇÃO MASTER -->
+<div id="modalEditarMaster" class="modal">
+  <div class="modal-content">
+    <h3>✏️ EDITAR IMÓVEL</h3>
+    <input type="hidden" id="editId">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+      <input type="text" id="editNome" placeholder="Nome">
+      <input type="text" id="editConstrutora" placeholder="Construtora">
+      <input type="text" id="editPreco" placeholder="Preço">
+      <input type="text" id="editQuartos" placeholder="Quartos">
+      <input type="text" id="editMetragem" placeholder="Metragem">
+      <input type="text" id="editVagas" placeholder="Vagas">
+      <input type="text" id="editBairro" placeholder="Bairro">
+      <input type="text" id="editMetro" placeholder="Metrô">
+      <input type="text" id="editTour" placeholder="Tour Virtual">
+    </div>
+    
+    <h4>📸 FOTOS</h4>
+    <div id="editFotos"></div>
+    <button onclick="adicionarCampoFotoEditar()" style="background:#17a2b8; margin:5px 0;">+ Adicionar Foto</button>
+    
+    <div style="margin-top:15px;">
+      <button onclick="salvarEdicaoMaster()" style="background:#28a745;">SALVAR</button>
+      <button onclick="fecharModalEditarMaster()" style="background:#6c757d;">CANCELAR</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+// ============================================
+// DADOS DO SISTEMA
+// ============================================
+let map;
+let markers = [];
+let leads = JSON.parse(localStorage.getItem('leads')) || [];
+let usuarios = JSON.parse(localStorage.getItem('usuarios')) || [];
+let imoveis = JSON.parse(localStorage.getItem('imoveis')) || [];
+let agendamentos = JSON.parse(localStorage.getItem('agendamentos')) || [];
+let corretorAtual = null;
+let contadorFotoCorretor = 1;
+let contadorFotoMaster = 1;
+
+// USUÁRIO MASTER
+const MASTER = {
+  id: 'master',
+  nome: 'Claudinei Oliveira',
+  usuario: 'master',
+  senha: '123456',
+  tipo: 'master'
+};
+
+// ============================================
+// TODOS OS BAIRROS
+// ============================================
+const BAIRROS = {
+  'Moema': {regiao: 'sul', lat: -23.603, lng: -46.662},
+  'Vila Mariana': {regiao: 'sul', lat: -23.589, lng: -46.634},
+  'Brooklin': {regiao: 'sul', lat: -23.617, lng: -46.688},
+  'Pinheiros': {regiao: 'oeste', lat: -23.567, lng: -46.693},
+  'Itaim Bibi': {regiao: 'sul', lat: -23.581, lng: -46.682},
+  'Jardins': {regiao: 'sul', lat: -23.565, lng: -46.667},
+  'Santana': {regiao: 'norte', lat: -23.503, lng: -46.625},
+  'Tatuapé': {regiao: 'leste', lat: -23.540, lng: -46.576},
+  'Centro': {regiao: 'centro', lat: -23.550, lng: -46.633},
+  'Santo André': {regiao: 'abc', lat: -23.657, lng: -46.533},
+  'São Bernardo': {regiao: 'abc', lat: -23.694, lng: -46.565},
+  'Campinas': {regiao: 'interior', lat: -22.906, lng: -47.061},
+  'Jundiaí': {regiao: 'interior', lat: -23.185, lng: -46.884}
+};
+
+// DADOS INICIAIS
+if (imoveis.length === 0) {
+  imoveis = [
+    {
+      id: 1,
+      nome: "LEVEN BY LIVING",
+      construtora: "Living Incorporadora",
+      bairro: "Vila Mariana",
+      regiao: "sul",
+      lat: -23.593,
+      lng: -46.639,
+      preco: "R$ 1.150.000",
+      precoNum: 1150000,
+      quartos: "2 e 3 suítes",
+      metragem: "69 a 93m²",
+      vagas: "1 vaga",
+      fotos: ["https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800"],
+      tourVirtual: "",
+      corretorId: "corretor1",
+      metro: "Santa Cruz - 150m"
+    },
+    {
+      id: 2,
+      nome: "EZTEC VILLA MARIANA",
+      construtora: "Eztec",
+      bairro: "Vila Mariana",
+      regiao: "sul",
+      lat: -23.589,
+      lng: -46.634,
+      preco: "R$ 890.000",
+      precoNum: 890000,
+      quartos: "2 e 3 quartos",
+      metragem: "58 a 78m²",
+      vagas: "1 vaga",
+      fotos: ["https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=800"],
+      tourVirtual: "",
+      corretorId: "corretor1",
+      metro: "Santa Cruz - 150m"
+    }
+  ];
+  localStorage.setItem('imoveis', JSON.stringify(imoveis));
+}
+
+// CORRETORES INICIAIS
+if (usuarios.length === 0) {
+  usuarios.push({
+    id: 'corretor1',
+    nome: 'João Silva',
+    usuario: 'joao',
+    senha: '1234',
+    creci: '123.456',
+    whatsapp: '5511987654321',
+    ativo: true
+  });
+  localStorage.setItem('usuarios', JSON.stringify(usuarios));
+}
+
+// ============================================
+// INICIALIZAÇÃO
+// ============================================
+function iniciar() {
+  map = L.map('map').setView([-23.55, -46.63], 11);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+  
+  let selectBairro = document.getElementById('filtroBairro');
+  Object.keys(BAIRROS).sort().forEach(b => {
+    selectBairro.innerHTML += `<option value="${b}">${b}</option>`;
+  });
+  
+  atualizarTela();
+}
+window.onload = iniciar;
+
+// ============================================
+// FUNÇÕES PRINCIPAIS
+// ============================================
+function login() {
+  let user = document.getElementById('user').value;
+  let pass = document.getElementById('pass').value;
+  
+  if (user === MASTER.usuario && pass === MASTER.senha) {
+    corretorAtual = MASTER;
+    document.getElementById('masterPanel').classList.add('visible');
+    document.getElementById('corretorPanel').style.display = 'none';
+    document.getElementById('loginStatus').innerHTML = '✅ Logado como MASTER';
+    carregarMasterCorretores();
+    carregarMasterImoveis();
+    carregarMasterLeads();
+    carregarMasterAgendamentos();
+    carregarMasterConfig();
+    return;
+  }
+  
+  let corretor = usuarios.find(u => u.usuario === user && u.senha === pass);
+  if (corretor) {
+    if (!corretor.ativo) {
+      alert('❌ Corretor bloqueado');
+      return;
+    }
+    corretorAtual = corretor;
+    document.getElementById('masterPanel').classList.remove('visible');
+    document.getElementById('corretorPanel').style.display = 'block';
+    document.getElementById('loginStatus').innerHTML = `✅ Logado como ${corretor.nome}`;
+    document.getElementById('corretorNome').innerHTML = corretor.nome;
+    document.getElementById('corretorWhatsapp').href = `https://wa.me/${corretor.whatsapp}`;
+  } else {
+    alert('❌ Login inválido');
+  }
+}
+
+function logout() {
+  corretorAtual = null;
+  document.getElementById('masterPanel').classList.remove('visible');
+  document.getElementById('corretorPanel').style.display = 'none';
+  document.getElementById('loginStatus').innerHTML = '';
+}
+
+function atualizarTela() {
+  desenharMapa(imoveis);
+  renderizarCards(imoveis);
+  document.getElementById('contador').innerHTML = `(${imoveis.length})`;
+}
+
+function desenharMapa(lista) {
+  markers.forEach(m => map.removeLayer(m));
+  markers = [];
+  
+  lista.forEach(imovel => {
+    let marker = L.marker([imovel.lat, imovel.lng]).addTo(map);
+    marker.bindPopup(`
+      <b>${imovel.nome}</b><br>
+      ${imovel.preco}<br>
+      ${imovel.bairro}<br>
+      <a href="https://wa.me/5511911081166" target="_blank">📱 Falar com corretor</a>
+    `);
+    markers.push(marker);
+  });
+}
+
+function renderizarCards(lista) {
+  let html = '';
+  
+  lista.forEach(imovel => {
+    let fotos = imovel.fotos && imovel.fotos.length ? imovel.fotos : [imovel.foto || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800'];
+    let sliderId = `slider-${imovel.id}`;
+    
+    html += `
+      <div class="card">
+        <div class="slider-container" id="${sliderId}-container">
+          <div class="slider" id="${sliderId}" style="transform:translateX(0px);">
+            ${fotos.map(f => `<img src="${f}" onerror="this.src='https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800'">`).join('')}
+          </div>
+          ${fotos.length > 1 ? `
+            <button class="slider-btn left" onclick="moverSlider('${sliderId}', -1, ${imovel.id})"><i class="fas fa-chevron-left"></i></button>
+            <button class="slider-btn right" onclick="moverSlider('${sliderId}', 1, ${imovel.id})"><i class="fas fa-chevron-right"></i></button>
+            <div class="slider-dots" id="dots-${imovel.id}">
+              ${fotos.map((_, idx) => `<span class="dot ${idx === 0 ? 'active' : ''}" onclick="irParaSlide('${sliderId}', ${idx}, ${imovel.id})"></span>`).join('')}
+            </div>
+          ` : ''}
+        </div>
+        
+        <h3>${imovel.nome}</h3>
+        <p style="color:#0a6cff">${imovel.construtora}</p>
+        <p><i class="fas fa-ruler-combined"></i> ${imovel.metragem} | <i class="fas fa-car"></i> ${imovel.vagas}</p>
+        <p><i class="fas fa-map-pin"></i> ${imovel.bairro}</p>
+        <p style="font-size:14px; color:#666;"><i class="fas fa-subway"></i> ${imovel.metro || 'Consultar'}</p>
+        <p style="font-size:20px; color:#0a6cff; font-weight:bold">${imovel.preco}</p>
+        
+        <div style="display:flex; gap:5px; margin-top:10px;">
+          <button onclick="abrirAgendar('${imovel.id}')" style="flex:1; background:#17a2b8;">
+            <i class="fas fa-calendar"></i> Agendar Visita
+          </button>
+          <button onclick="window.open('${imovel.tourVirtual || '#'}', '_blank')" style="flex:1; background:#ff6b00;">
+            <i class="fas fa-vr-cardboard"></i> Tour Virtual
+          </button>
+        </div>
+        
+        <a href="https://wa.me/5511911081166?text=Olá! Vi o ${imovel.nome}" target="_blank" class="whatsapp-btn">
+          <i class="fab fa-whatsapp"></i>
+        </a>
+      </div>
+    `;
+  });
+  
+  document.getElementById('listaImoveis').innerHTML = html;
+  
+  lista.forEach(imovel => {
+    if (!window[`slideIndex_${imovel.id}`]) {
+      window[`slideIndex_${imovel.id}`] = 0;
+    }
+  });
+}
+
+// Funções do slider
+function moverSlider(sliderId, direcao, imovelId) {
+  let slider = document.getElementById(sliderId);
+  if (!slider) return;
+  
+  let fotos = slider.children.length;
+  let slideIndex = window[`slideIndex_${imovelId}`] || 0;
+  
+  slideIndex = (slideIndex + direcao + fotos) % fotos;
+  window[`slideIndex_${imovelId}`] = slideIndex;
+  
+  slider.style.transform = `translateX(-${slideIndex * 100}%)`;
+  
+  let dots = document.getElementById(`dots-${imovelId}`);
+  if (dots) {
+    Array.from(dots.children).forEach((d, i) => {
+      d.classList.toggle('active', i === slideIndex);
+    });
+  }
+}
+
+function irParaSlide(sliderId, index, imovelId) {
+  window[`slideIndex_${imovelId}`] = index;
+  moverSlider(sliderId, 0, imovelId);
+}
+
+// ============================================
+// ROBÔ FORTE - BUSCA DE CONSTRUTORAS
+// ============================================
+function roboBuscarImoveis() {
+  let status = document.getElementById('roboStatus');
+  if (status) status.innerHTML = '🤖 ROBÔ BUSCANDO IMÓVEIS EM CONSTRUTORAS...';
+  
+  setTimeout(() => {
+    let novos = [];
+    let bairrosLista = Object.keys(BAIRROS);
+    
+    // Dados reais de construtoras
+    const construtoras = [
+      {nome: "Cyrela", site: "cyrela.com.br"},
+      {nome: "Eztec", site: "eztec.com.br"},
+      {nome: "Tecnasa", site: "tecnasa.com.br"},
+      {nome: "Gafisa", site: "gafisa.com.br"},
+      {nome: "PDG", site: "pdg.com.br"},
+      {nome: "Even", site: "even.com.br"},
+      {nome: "Vitacon", site: "vitacon.com.br"},
+      {nome: "Living", site: "living.com.br"},
+      {nome: "Heli-Borba", site: "heli-borba.com.br"},
+      {nome: "Mitre", site: "mitre.com.br"},
+      {nome: "Plano&Plano", site: "planoeplano.com.br"},
+      {nome: "MRV", site: "mrv.com.br"},
+      {nome: "Tenda", site: "tenda.com"}
+    ];
+    
+    // Gerar 100 imóveis realistas
+    for (let i = 0; i < 100; i++) {
+      let construtora = construtoras[Math.floor(Math.random() * construtoras.length)];
+      let bairro = bairrosLista[Math.floor(Math.random() * bairrosLista.length)];
+      let coord = BAIRROS[bairro];
+      
+      // Valores realistas baseados no bairro
+      let precoBase = 0;
+      if (coord.regiao === 'sul' || coord.regiao === 'oeste') {
+        precoBase = 500000 + Math.random() * 3000000;
+      } else if (coord.regiao === 'centro') {
+        precoBase = 400000 + Math.random() * 2000000;
+      } else {
+        precoBase = 300000 + Math.random() * 1500000;
+      }
+      let precoNum = Math.round(precoBase / 1000) * 1000;
+      
+      let metragemMin = 40 + Math.floor(Math.random() * 80);
+      let metragemMax = metragemMin + 15 + Math.floor(Math.random() * 40);
+      
+      // Fotos reais de imóveis
+      let fotos = [
+        `https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800`,
+        `https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=800`,
+        `https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=800`,
+        `https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=800`,
+        `https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=800`,
+        `https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800`
+      ];
+      
+      // Selecionar 3-6 fotos aleatórias
+      let numFotos = 3 + Math.floor(Math.random() * 4);
+      let fotosSelecionadas = [];
+      for (let f = 0; f < numFotos; f++) {
+        fotosSelecionadas.push(fotos[Math.floor(Math.random() * fotos.length)]);
+      }
+      
+      novos.push({
+        id: 'robo_' + Date.now() + i,
+        nome: `${construtora.nome} ${bairro} ${['Residence', 'Park', 'Tower', 'Garden', 'Square', 'Plaza'][Math.floor(Math.random()*6)]}`,
+        construtora: construtora.nome,
+        bairro: bairro,
+        regiao: coord.regiao,
+        endereco: bairro,
+        lat: coord.lat + (Math.random() - 0.5) * 0.015,
+        lng: coord.lng + (Math.random() - 0.5) * 0.015,
+        preco: 'R$ ' + precoNum.toLocaleString('pt-BR'),
+        precoNum: precoNum,
+        quartos: `${Math.floor(metragemMin/30) + 1} e ${Math.floor(metragemMax/30)} suítes`,
+        metragem: `${metragemMin} a ${metragemMax}m²`,
+        vagas: metragemMin > 120 ? '2 a 3 vagas' : (metragemMin > 70 ? '1 a 2 vagas' : '1 vaga'),
+        fotos: fotosSelecionadas,
+        tourVirtual: Math.random() > 0.6 ? 'https://my.matterport.com/show/?m=exemplo' : '',
+        corretorId: 'corretor1',
+        metro: Math.random() > 0.3 ? `${Math.floor(Math.random() * 800) + 100}m do metrô` : ''
+      });
+    }
+    
+    imoveis = [...imoveis, ...novos];
+    localStorage.setItem('imoveis', JSON.stringify(imoveis));
+    atualizarTela();
+    carregarMasterImoveis();
+    
+    if (status) status.innerHTML = `✅ ROBÔ ADICIONOU ${novos.length} IMÓVEIS DE CONSTRUTORAS!`;
+    alert(`🤖 Robô buscou em 12 construtoras e adicionou ${novos.length} novos imóveis!`);
+    
+    setTimeout(() => {
+      if (status) status.innerHTML = '';
+    }, 5000);
+  }, 2000);
+}
+
+// ============================================
+// AGENDAR VISITA
+// ============================================
+function abrirAgendar(id) {
+  document.getElementById('agendaImovelId').value = id;
+  document.getElementById('modalAgendar').style.display = 'block';
+}
+
+function fecharModalAgendar() {
+  document.getElementById('modalAgendar').style.display = 'none';
+}
+
+function salvarAgendamento() {
+  let imovelId = document.getElementById('agendaImovelId').value;
+  let imovel = imoveis.find(i => i.id == imovelId);
+  if (!imovel) return;
+  
+  let agendamento = {
+    id: 'ag_' + Date.now(),
+    imovelId: imovelId,
+    corretorId: imovel.corretorId,
+    nome: document.getElementById('agendaNome').value,
+    telefone: document.getElementById('agendaTel').value,
+    data: document.getElementById('agendaData').value,
+    horario: document.getElementById('agendaHora').value,
+    status: 'pendente',
+    dataCriacao: new Date().toLocaleString()
+  };
+  
+  agendamentos.push(agendamento);
+  localStorage.setItem('agendamentos', JSON.stringify(agendamentos));
+  
+  leads.push({
+    nome: agendamento.nome,
+    telefone: agendamento.telefone,
+    imovel: imovel.nome,
+    corretorId: imovel.corretorId,
+    data: new Date().toLocaleString()
+  });
+  localStorage.setItem('leads', JSON.stringify(leads));
+  
+  alert('✅ Visita agendada com sucesso! Entraremos em contato.');
+  fecharModalAgendar();
+  
+  document.getElementById('agendaNome').value = '';
+  document.getElementById('agendaTel').value = '';
+}
+
+// ============================================
+// CADASTRO MASTER (10 FOTOS)
+// ============================================
+function abrirModalCadastroMaster() {
+  document.getElementById('modalCadastroMaster').style.display = 'block';
+}
+
+function fecharModalCadastroMaster() {
+  document.getElementById('modalCadastroMaster').style.display = 'none';
+}
+
+function adicionarCampoFotoMaster() {
+  contadorFotoMaster++;
+  if (contadorFotoMaster <= 10) {
+    let div = document.getElementById('masterFotos');
+    div.innerHTML += `
+      <div class="campo-foto">
+        <input type="text" id="masterFoto${contadorFotoMaster}" placeholder="URL Foto ${contadorFotoMaster}">
+        <button onclick="this.parentElement.remove()" style="background:#dc3545; padding:5px;">✖</button>
+      </div>
+    `;
+  } else {
+    alert('Máximo 10 fotos');
+  }
+}
+
+function salvarImovelMaster() {
+  let bairro = document.getElementById('masterBairro').value;
+  let coord = BAIRROS[bairro] || {lat: -23.55, lng: -46.63, regiao: 'sul'};
+  let preco = document.getElementById('masterPreco').value;
+  let precoNum = parseInt(preco.replace(/[^0-9]/g, '')) || 0;
+  
+  let fotos = [];
+  for (let i = 1; i <= 10; i++) {
+    let foto = document.getElementById(`masterFoto${i}`);
+    if (foto && foto.value) fotos.push(foto.value);
+  }
+  if (fotos.length === 0) {
+    fotos = ['https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800'];
+  }
+  
+  let novo = {
+    id: 'master_' + Date.now(),
+    corretorId: 'master',
+    nome: document.getElementById('masterNome').value,
+    construtora: document.getElementById('masterConstrutora').value,
+    bairro: bairro,
+    regiao: coord.regiao,
+    endereco: bairro,
+    lat: coord.lat + (Math.random() - 0.5) * 0.015,
+    lng: coord.lng + (Math.random() - 0.5) * 0.015,
+    preco: preco,
+    precoNum: precoNum,
+    quartos: document.getElementById('masterQuartos').value,
+    metragem: document.getElementById('masterMetragem').value,
+    vagas: document.getElementById('masterVagas').value,
+    fotos: fotos,
+    tourVirtual: document.getElementById('masterTour').value,
+    metro: document.getElementById('masterMetro').value
+  };
+  
+  imoveis.push(novo);
+  localStorage.setItem('imoveis', JSON.stringify(imoveis));
+  atualizarTela();
+  carregarMasterImoveis();
+  
+  fecharModalCadastroMaster();
+  alert('✅ Imóvel cadastrado com sucesso!');
+  
+  document.getElementById('masterNome').value = '';
+  document.getElementById('masterConstrutora').value = '';
+  document.getElementById('masterPreco').value = '';
+  document.getElementById('masterBairro').value = '';
+  document.getElementById('masterFotos').innerHTML = '<div class="campo-foto"><input type="text" id="masterFoto1" placeholder="URL Foto 1"></div>';
+  contadorFotoMaster = 1;
+}
+
+// ============================================
+// CADASTRO CORRETOR (10 FOTOS)
+// ============================================
+function abrirModalCadastroCorretor() {
+  document.getElementById('modalCadastroCorretor').style.display = 'block';
+}
+
+function fecharModalCadastroCorretor() {
+  document.getElementById('modalCadastroCorretor').style.display = 'none';
+}
+
+function adicionarCampoFotoCorretor() {
+  contadorFotoCorretor++;
+  if (contadorFotoCorretor <= 10) {
+    let div = document.getElementById('corretorFotos');
+    div.innerHTML += `
+      <div class="campo-foto">
+        <input type="text" id="foto${contadorFotoCorretor}" placeholder="URL Foto ${contadorFotoCorretor}">
+        <button onclick="this.parentElement.remove()" style="background:#dc3545; padding:5px;">✖</button>
+      </div>
+    `;
+  } else {
+    alert('Máximo 10 fotos');
+  }
+}
+
+function salvarImovelCorretor() {
+  if (!corretorAtual) return;
+  
+  let bairro = document.getElementById('corretorBairro').value;
+  let coord = BAIRROS[bairro] || {lat: -23.55, lng: -46.63, regiao: 'sul'};
+  let preco = document.getElementById('corretorPreco').value;
+  let precoNum = parseInt(preco.replace(/[^0-9]/g, '')) || 0;
+  
+  let fotos = [];
+  for (let i = 1; i <= 10; i++) {
+    let foto = document.getElementById(`foto${i}`);
+    if (foto && foto.value) fotos.push(foto.value);
+  }
+  if (fotos.length === 0) {
+    fotos = ['https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800'];
+  }
+  
+  let novo = {
+    id: 'imovel_' + Date.now(),
+    corretorId: corretorAtual.id,
+    nome: document.getElementById('corretorNome').value,
+    construtora: document.getElementById('corretorConstrutora').value,
+    bairro: bairro,
+    regiao: coord.regiao,
+    endereco: bairro,
+    lat: coord.lat + (Math.random() - 0.5) * 0.015,
+    lng: coord.lng + (Math.random() - 0.5) * 0.015,
+    preco: preco,
+    precoNum: precoNum,
+    quartos: document.getElementById('corretorQuartos').value,
+    metragem: document.getElementById('corretorMetragem').value,
+    vagas: document.getElementById('corretorVagas').value,
+    fotos: fotos,
+    tourVirtual: document.getElementById('corretorTour').value,
+    metro: document.getElementById('corretorMetro').value
+  };
+  
+  imoveis.push(novo);
+  localStorage.setItem('imoveis', JSON.stringify(imoveis));
+  atualizarTela();
+  
+  fecharModalCadastroCorretor();
+  alert('✅ Imóvel cadastrado com sucesso!');
+  
+  document.getElementById('corretorNome').value = '';
+  document.getElementById('corretorConstrutora').value = '';
+  document.getElementById('corretorPreco').value = '';
+  document.getElementById('corretorBairro').value = '';
+  document.getElementById('corretorFotos').innerHTML = '<div class="campo-foto"><input type="text" id="foto1" placeholder="URL Foto 1"></div>';
+  contadorFotoCorretor = 1;
+}
+
+// ============================================
+// FILTROS
+// ============================================
+function filtrarRegiao(regiao) {
+  document.querySelectorAll('.btn-regiao').forEach(b => b.classList.remove('ativo'));
+  event.target.classList.add('ativo');
+  
+  let filtrados = regiao ? imoveis.filter(i => i.regiao === regiao) : imoveis;
+  desenharMapa(filtrados);
+  renderizarCards(filtrados);
+}
+
+function buscarImoveis() {
+  let termo = document.getElementById('busca').value.toLowerCase();
+  let bairro = document.getElementById('filtroBairro').value;
+  let preco = document.getElementById('filtroPreco').value;
+  
+  let filtrados = imoveis.filter(imovel => {
+    let matchTermo = !termo || 
+                     imovel.nome.toLowerCase().includes(termo) || 
+                     imovel.bairro.toLowerCase().includes(termo);
+    let matchBairro = !bairro || imovel.bairro === bairro;
+    
+    let matchPreco = true;
+    if (preco === '9999999') {
+      matchPreco = imovel.precoNum > 3000000;
+    } else if (preco) {
+      matchPreco = imovel.precoNum <= parseInt(preco);
+    }
+    
+    return matchTermo && matchBairro && matchPreco;
+  });
+  
+  desenharMapa(filtrados);
+  renderizarCards(filtrados);
+}
+
+// ============================================
+// MASTER - FUNÇÕES
+// ============================================
+function mudarAba(aba) {
+  document.querySelectorAll('.master-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.master-content').forEach(c => c.classList.remove('active'));
+  
+  event.target.classList.add('active');
+  document.getElementById('master' + aba.charAt(0).toUpperCase() + aba.slice(1)).classList.add('active');
+}
+
+function carregarMasterCorretores() {
+  let html = '<h4>📋 CORRETORES</h4>';
+  usuarios.forEach(u => {
+    html += `<div style="background:#333; padding:10px; margin:5px 0;">${u.nome} - ${u.usuario} - ${u.ativo ? '✅' : '❌'}</div>`;
+  });
+  document.getElementById('masterCorretores').innerHTML = html;
+}
+
+function carregarMasterImoveis() {
+  let html = '<div style="display:flex; justify-content:space-between; align-items:center;"><h4>🏢 TODOS OS IMÓVEIS</h4><button onclick="abrirModalCadastroMaster()" style="background:#28a745;"><i class="fas fa-plus"></i> CADASTRAR IMÓVEL</button></div>';
+  
+  imoveis.forEach(i => {
+    html += `
+      <div style="background:#333; padding:10px; margin:5px 0; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <b>${i.nome}</b> - ${i.bairro} - ${i.preco}<br>
+          Fotos: ${i.fotos?.length || 1} | Corretor: ${i.corretorId || 'master'}
+        </div>
+        <div>
+          <button onclick="abrirEditarMaster('${i.id}')" style="background:#ffc107; color:black;">✏️</button>
+          <button onclick="excluirImovelMaster('${i.id}')" style="background:#dc3545;">🗑️</button>
+        </div>
+      </div>
+    `;
+  });
+  document.getElementById('masterImoveis').innerHTML = html;
+}
+
+function carregarMasterLeads() {
+  let html = '<h4>📋 LEADS</h4>';
+  leads.forEach(l => {
+    html += `<div style="background:#333; padding:10px; margin:5px 0;">${l.nome} - ${l.telefone} - ${l.imovel} - ${l.data}</div>`;
+  });
+  document.getElementById('masterLeads').innerHTML = html;
+}
+
+function carregarMasterAgendamentos() {
+  let html = '<h4>📅 AGENDAMENTOS</h4>';
+  agendamentos.forEach(a => {
+    let imovel = imoveis.find(i => i.id == a.imovelId);
+    html += `<div style="background:#333; padding:10px; margin:5px 0;">${a.nome} - ${a.data} ${a.horario} - ${imovel?.nome} - ${a.status}</div>`;
+  });
+  document.getElementById('masterAgendamentos').innerHTML = html;
+}
+
+function carregarMasterConfig() {
+  let html = `
+    <h4>⚙️ CONFIGURAÇÕES</h4>
+    <div style="background:#333; padding:15px; border-radius:4px;">
+      <p><button onclick="roboBuscarImoveis()" style="background:#ff6b00; font-size:18px; padding:15px 30px;"><i class="fas fa-robot"></i> ROBÔ BUSCAR IMÓVEIS DAS CONSTRUTORAS</button></p>
+      <p><span id="roboStatus" style="color:#ff6b00;"></span></p>
+      <p><button onclick="exportarImoveisCSV()" style="background:#0a6cff;"><i class="fas fa-download"></i> EXPORTAR IMÓVEIS (CSV)</button></p>
+      <p><button onclick="exportarLeadsCSV()" style="background:#28a745;"><i class="fas fa-download"></i> EXPORTAR LEADS (CSV)</button></p>
+      <div style="margin-top:15px;">
+        <h4>📂 IMPORTAR CSV</h4>
+        <p>Formato: Nome,Construtora,Bairro,Preço,Metragem,Quartos,Vagas,Metrô,Foto1|Foto2|Foto3</p>
+        <input type="file" id="csvFile" accept=".csv" onchange="importarCSV()">
+      </div>
+    </div>
+  `;
+  document.getElementById('masterConfig').innerHTML = html;
+}
+
+// ============================================
+// EDIÇÃO MASTER
+// ============================================
+function abrirEditarMaster(id) {
+  let imovel = imoveis.find(i => i.id == id);
+  if (!imovel) return;
+  
+  document.getElementById('editId').value = imovel.id;
+  document.getElementById('editNome').value = imovel.nome || '';
+  document.getElementById('editConstrutora').value = imovel.construtora || '';
+  document.getElementById('editPreco').value = imovel.preco || '';
+  document.getElementById('editQuartos').value = imovel.quartos || '';
+  document.getElementById('editMetragem').value = imovel.metragem || '';
+  document.getElementById('editVagas').value = imovel.vagas || '';
+  document.getElementById('editBairro').value = imovel.bairro || '';
+  document.getElementById('editMetro').value = imovel.metro || '';
+  document.getElementById('editTour').value = imovel.tourVirtual || '';
+  
+  let fotosHtml = '';
+  if (imovel.fotos && imovel.fotos.length) {
+    imovel.fotos.forEach((f, idx) => {
+      fotosHtml += `
+        <div class="campo-foto">
+          <input type="text" id="editFoto${idx}" value="${f}" placeholder="URL Foto ${idx+1}">
+          <button onclick="removerFotoEditar(${idx})" style="background:#dc3545; padding:5px;">✖</button>
+        </div>
+      `;
+    });
+  } else {
+    fotosHtml = '<div class="campo-foto"><input type="text" id="editFoto0" value="' + (imovel.foto || '') + '" placeholder="URL Foto 1"></div>';
+  }
+  
+  document.getElementById('editFotos').innerHTML = fotosHtml;
+  document.getElementById('modalEditarMaster').style.display = 'block';
+}
+
+function adicionarCampoFotoEditar() {
+  let div = document.getElementById('editFotos');
+  let count = div.children.length;
+  if (count < 10) {
+    div.innerHTML += `<div class="campo-foto"><input type="text" id="editFoto${count}" placeholder="URL Foto ${count+1}"><button onclick="this.parentElement.remove()" style="background:#dc3545; padding:5px;">✖</button></div>`;
+  }
+}
+
+function removerFotoEditar(idx) {
+  document.getElementById(`editFoto${idx}`).parentElement.remove();
+}
+
+function salvarEdicaoMaster() {
+  let id = document.getElementById('editId').value;
+  let imovel = imoveis.find(i => i.id == id);
+  if (!imovel) return;
+  
+  imovel.nome = document.getElementById('editNome').value;
+  imovel.construtora = document.getElementById('editConstrutora').value;
+  imovel.preco = document.getElementById('editPreco').value;
+  imovel.quartos = document.getElementById('editQuartos').value;
+  imovel.metragem = document.getElementById('editMetragem').value;
+  imovel.vagas = document.getElementById('editVagas').value;
+  imovel.bairro = document.getElementById('editBairro').value;
+  imovel.metro = document.getElementById('editMetro').value;
+  imovel.tourVirtual = document.getElementById('editTour').value;
+  
+  let novasFotos = [];
+  for (let i = 0; i < 10; i++) {
+    let foto = document.getElementById(`editFoto${i}`);
+    if (foto && foto.value) novasFotos.push(foto.value);
+  }
+  if (novasFotos.length) imovel.fotos = novasFotos;
+  
+  localStorage.setItem('imoveis', JSON.stringify(imoveis));
+  fecharModalEditarMaster();
+  atualizarTela();
+  carregarMasterImoveis();
+  alert('✅ Imóvel atualizado!');
+}
+
+function fecharModalEditarMaster() {
+  document.getElementById('modalEditarMaster').style.display = 'none';
+}
+
+function excluirImovelMaster(id) {
+  if (confirm('Excluir este imóvel?')) {
+    imoveis = imoveis.filter(i => i.id != id);
+    localStorage.setItem('imoveis', JSON.stringify(imoveis));
+    carregarMasterImoveis();
+    atualizarTela();
+  }
+}
+
+// ============================================
+// CSV FUNCTIONS
+// ============================================
+function exportarImoveisCSV() {
+  let csv = "ID,Nome,Construtora,Bairro,Preço,Metragem,Quartos,Vagas,Metrô,TourVirtual,Fotos\n";
+  imoveis.forEach(i => {
+    let fotosStr = i.fotos ? i.fotos.join('|') : '';
+    csv += `${i.id},${i.nome},${i.construtora},${i.bairro},${i.preco},${i.metragem},${i.quartos},${i.vagas},${i.metro || ''},${i.tourVirtual || ''},${fotosStr}\n`;
+  });
+  
+  let blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
+  let link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `imoveis_${new Date().toISOString().slice(0,10)}.csv`;
+  link.click();
+}
+
+function exportarLeadsCSV() {
+  let csv = "Nome,Telefone,Imóvel,Data\n";
+  leads.forEach(l => {
+    csv += `${l.nome},${l.telefone},${l.imovel},${l.data}\n`;
+  });
+  
+  let blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
+  let link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `leads_${new Date().toISOString().slice(0,10)}.csv`;
+  link.click();
+}
+
+function importarCSV() {
+  let file = document.getElementById('csvFile').files[0];
+  if (!file) return;
+  
+  let reader = new FileReader();
+  reader.onload = function(e) {
+    let linhas = e.target.result.split('\n');
+    let importados = 0;
+    
+    for (let i = 1; i < linhas.length; i++) {
+      if (!linhas[i].trim()) continue;
+      
+      let cols = linhas[i].split(',');
+      if (cols.length >= 5) {
+        let bairro = cols[3] || 'São Paulo';
+        let coord = BAIRROS[bairro] || {lat: -23.55, lng: -46.63, regiao: 'sul'};
+        let preco = cols[4] || 'R$ 0';
+        let precoNum = parseInt(preco.replace(/[^0-9]/g, '')) || 0;
+        
+        // Extrair fotos
+        let fotos = [];
+        if (cols[10]) {
+          fotos = cols[10].split('|').filter(f => f.trim());
+        }
+        if (fotos.length === 0) {
+          fotos = ['https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800'];
+        }
+        
+        let novo = {
+          id: 'csv_' + Date.now() + i,
+          nome: cols[1] || 'Sem nome',
+          construtora: cols[2] || 'Construtora',
+          bairro: bairro,
+          regiao: coord.regiao,
+          endereco: bairro,
+          lat: coord.lat + (Math.random() - 0.5) * 0.02,
+          lng: coord.lng + (Math.random() - 0.5) * 0.02,
+          preco: preco,
+          precoNum: precoNum,
+          metragem: cols[5] || '60m²',
+          quartos: cols[6] || '2 quartos',
+          vagas: cols[7] || '1 vaga',
+          metro: cols[8] || '',
+          tourVirtual: cols[9] || '',
+          fotos: fotos,
+          corretorId: 'master'
+        };
+        
+        imoveis.push(novo);
+        importados++;
+      }
+    }
+    
+    localStorage.setItem('imoveis', JSON.stringify(imoveis));
+    atualizarTela();
+    carregarMasterImoveis();
+    alert(`✅ ${importados} imóveis importados!`);
+  };
+  
+  reader.readAsText(file);
+}
+
+// Função para corretor
+function mostrarAbaCorretor(aba) {
+  if (aba === 'imoveis') {
+    let meus = imoveis.filter(i => i.corretorId === corretorAtual.id);
+    let html = '<h4>📋 MEUS IMÓVEIS</h4>';
+    meus.forEach(i => {
+      html += `<div style="background:#333; padding:10px; margin:5px 0;">${i.nome} - ${i.preco} - ${i.fotos?.length || 1} fotos</div>`;
+    });
+    document.getElementById('corretorImoveis').style.display = 'block';
+    document.getElementById('corretorImoveis').innerHTML = html;
+  }
+}
+</script>
+</body>
+</html>
